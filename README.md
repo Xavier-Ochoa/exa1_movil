@@ -40,6 +40,17 @@ La autenticación está manejada completamente por Supabase Auth, y todos los da
 
 ---
 
+### ICONO
+
+<img width="1024" height="1024" alt="image" src="https://github.com/user-attachments/assets/db1af0ad-7bea-4c80-bd1a-fba5eb2b9185" />
+
+
+### SPLASH SCREEN
+
+<img width="1024" height="1024" alt="image" src="https://github.com/user-attachments/assets/18e308fe-8729-4a17-acb1-4fd053513325" />
+
+
+
 ## Funcionalidades
 
 ### Autenticación

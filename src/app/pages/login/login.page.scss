@@ -1,0 +1,123 @@
+:host {
+  --accent: #7c3aed;
+  --accent2: #06b6d4;
+  --bg: #0f0f1a;
+  --card-bg: #16213e;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+}
+
+.login-content { --background: var(--bg); }
+
+/* Fondo */
+.tech-bg { position:fixed; inset:0; overflow:hidden; pointer-events:none; }
+.grid-overlay {
+  position:absolute; inset:0;
+  background-image: linear-gradient(rgba(124,58,237,0.06) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(124,58,237,0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.glow-orb {
+  position:absolute; border-radius:50%; filter:blur(80px); opacity:0.4;
+  &.glow-1 { width:300px; height:300px; top:-80px; left:-80px; background: radial-gradient(var(--accent), transparent 70%); }
+  &.glow-2 { width:250px; height:250px; bottom:-60px; right:-60px; background: radial-gradient(var(--accent2), transparent 70%); }
+}
+
+.login-container {
+  position:relative; z-index:1; min-height:100vh;
+  display:flex; flex-direction:column; align-items:center;
+  justify-content:center; padding:24px;
+}
+
+/* Header */
+.login-header { text-align:center; margin-bottom:28px; }
+.logo-wrapper {
+  width:80px; height:80px; border-radius:24px; margin:0 auto 16px;
+  background:linear-gradient(135deg, var(--accent), var(--accent2));
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 0 40px rgba(124,58,237,0.4);
+}
+.logo-icon { font-size:40px; color:#fff; }
+.app-title { margin:0 0 6px; font-size:2rem; font-weight:900; color:#fff; letter-spacing:3px; }
+.accent { color: var(--accent2); }
+.app-subtitle { margin:0; color: var(--text-muted); font-size:0.9rem; }
+
+/* Card */
+.login-card { width:100%; max-width:400px; background: var(--card-bg); border-radius:20px; overflow:hidden; border:1px solid rgba(124,58,237,0.25); box-shadow:0 20px 60px rgba(0,0,0,0.5); }
+.card-top-bar { height:4px; background:linear-gradient(90deg, var(--accent), var(--accent2)); }
+.card-body { padding:24px; }
+
+/* Inputs */
+.input-group { margin-bottom:18px; }
+.input-label { display:flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; color: var(--text-muted); margin-bottom:6px; letter-spacing:0.5px; ion-icon { font-size:1rem; } }
+.input-wrapper { position:relative; }
+.tech-input {
+  --background: rgba(255,255,255,0.05); --color: var(--text);
+  --placeholder-color: rgba(148,163,184,0.5);
+  --padding-start:14px; --padding-end:14px;
+  border:1px solid rgba(124,58,237,0.25); border-radius:12px;
+}
+.password-wrapper .tech-input { --padding-end:44px; }
+
+/* Input nativo para contraseña — mismo aspecto visual que ion-input */
+.native-password-input {
+  width: 100%;
+  padding: 12px 44px 12px 14px;
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  border: 1px solid rgba(124,58,237,0.25);
+  border-radius: 12px;
+  font-size: 1rem;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  &::placeholder { color: rgba(148,163,184,0.5); }
+  &:focus { border-color: rgba(124,58,237,0.6); }
+  &:disabled { opacity: 0.5; }
+}
+
+.toggle-pass {
+  position:absolute; right:10px; top:50%; transform:translateY(-50%);
+  background:none; border:none; color: var(--text-muted); cursor:pointer; padding:4px;
+  ion-icon { font-size:1.1rem; }
+}
+
+/* Mensaje */
+.mensaje-box {
+  border-radius:10px; padding:10px 14px; margin-bottom:16px; font-size:0.82rem;
+  &.error { background:rgba(239,68,68,0.1); border:1px solid rgba(239,68,68,0.3); color:#fca5a5; }
+  &.success { background:rgba(16,185,129,0.1); border:1px solid rgba(16,185,129,0.3); color:#6ee7b7; }
+}
+
+/* Botones */
+.btn-primary {
+  width:100%; padding:14px; border:none; border-radius:12px;
+  background:linear-gradient(135deg, var(--accent), var(--accent2));
+  color:#fff; font-size:0.9rem; font-weight:700; cursor:pointer;
+  letter-spacing:1px; display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:opacity 0.2s; &:disabled { opacity:0.6; cursor:not-allowed; }
+}
+.btn-spinner { width:20px; height:20px; --color:#fff; }
+
+.divider { display:flex; align-items:center; gap:10px; margin:18px 0; span { flex:1; height:1px; background:rgba(255,255,255,0.08); } p { margin:0; color: var(--text-muted); font-size:0.8rem; } }
+
+.btn-secondary {
+  width:100%; padding:12px; border:1px solid rgba(124,58,237,0.35);
+  border-radius:12px; background:transparent; color: var(--text-muted);
+  font-size:0.85rem; cursor:pointer; transition:all 0.2s;
+  &:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+  &:disabled { opacity:0.5; }
+}
+
+.login-footer { margin-top:20px; font-size:0.72rem; color:rgba(148,163,184,0.4); text-align:center; }
+
+/* Botón volver */
+.btn-back {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: var(--text-muted); border-radius: 10px; padding: 8px 14px;
+  font-size: 0.85rem; cursor: pointer; align-self: flex-start;
+  margin-bottom: 8px; transition: all 0.2s;
+}
+.btn-back:active { background: rgba(255,255,255,0.1); color: var(--text); }
+.btn-back ion-icon { font-size: 16px; }

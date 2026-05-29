@@ -1,0 +1,206 @@
+<ion-header>
+  <ion-toolbar class="dash-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="volver()" class="back-btn">
+        <ion-icon name="arrow-back-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="dash-title">
+      <ion-icon name="bar-chart-outline"></ion-icon>
+      Dashboard
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cargar()" class="refresh-btn">
+        <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="dash-content">
+
+  <!-- Loading -->
+  <div *ngIf="cargando" class="loading-state">
+    <ion-spinner name="crescent" class="main-spinner"></ion-spinner>
+    <p>Cargando datos...</p>
+  </div>
+
+  <div *ngIf="!cargando" class="dash-body">
+
+    <!-- ===== KPI Cards ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="stats-chart-outline"></ion-icon>
+        Resumen general
+      </h2>
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-purple">
+          <ion-icon name="people-outline"></ion-icon>
+          <span class="kpi-value">{{ encuestas.length }}</span>
+          <span class="kpi-label">Registros totales</span>
+        </div>
+        <div class="kpi-card kpi-cyan">
+          <ion-icon name="game-controller-outline"></ion-icon>
+          <span class="kpi-value">{{ juegosUnicos }}</span>
+          <span class="kpi-label">Juegos únicos</span>
+        </div>
+        <div class="kpi-card kpi-amber">
+          <ion-icon name="phone-portrait-outline"></ion-icon>
+          <span class="kpi-value">{{ plataformasUnicas }}</span>
+          <span class="kpi-label">Plataformas</span>
+        </div>
+        <div class="kpi-card kpi-green">
+          <ion-icon name="today-outline"></ion-icon>
+          <span class="kpi-value">{{ registrosHoy }}</span>
+          <span class="kpi-label">Hoy</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Gráfico: Plataformas ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="pie-chart-outline"></ion-icon>
+        Registros por plataforma
+      </h2>
+      <div class="chart-card">
+        <div class="bar-chart">
+          <div *ngFor="let item of porPlataforma" class="bar-row">
+            <span class="bar-label">{{ item.key }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-purple"
+                   [style.width.%]="item.pct"
+                   [style.animation-delay]="'0.1s'">
+              </div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Gráfico: Género ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="layers-outline"></ion-icon>
+        Registros por género
+      </h2>
+      <div class="chart-card">
+        <div class="bar-chart">
+          <div *ngFor="let item of porGenero" class="bar-row">
+            <span class="bar-label">{{ item.key }}</span>
+            <div class="bar-track">
+              <div class="bar-fill bar-cyan"
+                   [style.width.%]="item.pct">
+              </div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Gráfico: Rol ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="person-outline"></ion-icon>
+        Distribución por rol
+      </h2>
+      <div class="chart-card">
+        <div class="donut-grid">
+          <div *ngFor="let item of porRol" class="donut-item">
+            <div class="donut-circle" [style]="getDonutStyle(item.pct)">
+              <div class="donut-inner">
+                <span class="donut-pct">{{ item.pct | number:'1.0-0' }}%</span>
+              </div>
+            </div>
+            <span class="donut-label">{{ item.key }}</span>
+            <span class="donut-count">{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Top videojuegos ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="trophy-outline"></ion-icon>
+        Top videojuegos mencionados
+      </h2>
+      <div class="chart-card">
+        <div class="top-list">
+          <div *ngFor="let item of juegosMasRepetidos; let i = index" class="top-item">
+            <span class="top-rank" [class.rank-gold]="i===0" [class.rank-silver]="i===1" [class.rank-bronze]="i===2">
+              #{{ i+1 }}
+            </span>
+            <span class="top-name">{{ item.key }}</span>
+            <div class="bar-track small">
+              <div class="bar-fill bar-amber" [style.width.%]="item.pct"></div>
+            </div>
+            <span class="bar-count">{{ item.count }}</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Tabla de registros ===== -->
+    <section class="section-block">
+      <h2 class="section-title">
+        <ion-icon name="list-outline"></ion-icon>
+        Todos los registros
+        <span class="badge">{{ encuestas.length }}</span>
+      </h2>
+
+      <!-- Buscador -->
+      <div class="search-bar">
+        <ion-icon name="search-outline"></ion-icon>
+        <input
+          type="text"
+          placeholder="Buscar por alias, juego, plataforma..."
+          [(ngModel)]="busqueda"
+          (input)="filtrar()"
+          class="search-input" />
+        <button *ngIf="busqueda" (click)="limpiarBusqueda()" class="clear-btn" type="button">
+          <ion-icon name="close-circle-outline"></ion-icon>
+        </button>
+      </div>
+
+      <!-- Tabla -->
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Alias</th>
+              <th>Edad</th>
+              <th>Rol</th>
+              <th>Videojuego</th>
+              <th>Plataforma</th>
+              <th>Género</th>
+              <th>Lugar</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let e of encuestasFiltradas" (click)="verDetalle(e.id!)">
+              <td class="td-id">{{ e.id }}</td>
+              <td class="td-alias">{{ e.alias }}</td>
+              <td>{{ e.edad }}</td>
+              <td><span class="role-badge">{{ e.rol }}</span></td>
+              <td class="td-game">🎮 {{ e.videojuego }}</td>
+              <td><span class="platform-badge">{{ e.plataforma }}</span></td>
+              <td>{{ e.genero }}</td>
+              <td class="td-place">{{ e.lugar || (e.latitud ? (e.latitud | number:'1.2-2') + '°' : '—') }}</td>
+              <td class="td-date">{{ formatFecha(e.fecha_hora) }}</td>
+            </tr>
+            <tr *ngIf="encuestasFiltradas.length === 0">
+              <td colspan="9" class="empty-row">Sin resultados</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+</ion-content>

@@ -1,0 +1,102 @@
+<ion-header>
+  <ion-toolbar class="list-toolbar">
+    <ion-title class="list-title">
+      <ion-icon name="game-controller-outline"></ion-icon>
+      GameZone
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="cerrarSesion()" class="logout-btn">
+        <ion-icon name="log-out-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="list-content">
+
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content pullingText="Soltar para actualizar..." refreshingText="Actualizando..."></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading -->
+  <div *ngIf="cargando" class="loading-state">
+    <ion-spinner name="crescent" class="main-spinner"></ion-spinner>
+    <p>Cargando encuestas...</p>
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!cargando && encuestas.length === 0" class="empty-state">
+    <ion-icon name="game-controller-outline" class="empty-icon"></ion-icon>
+    <h2>Sin registros aún</h2>
+    <p>Toca el botón <strong>+</strong> para crear la primera encuesta.</p>
+  </div>
+
+  <!-- Cards -->
+  <div *ngIf="!cargando && encuestas.length > 0" class="cards-container">
+
+    <div *ngFor="let e of encuestas" class="encuesta-card" (click)="verDetalle(e.id!)">
+
+      <!-- Imagen o placeholder -->
+      <div class="card-image-wrap">
+        <img *ngIf="e.imagen_url" [src]="e.imagen_url" [alt]="e.videojuego" class="card-img" />
+        <div *ngIf="!e.imagen_url" class="card-img-placeholder">
+          <ion-icon name="game-controller-outline"></ion-icon>
+        </div>
+        <!-- Badge género -->
+        <span class="genre-badge">{{ e.genero }}</span>
+      </div>
+
+      <!-- Contenido -->
+      <div class="card-body">
+        <div class="card-top-row">
+          <h3 class="card-game">🎮 {{ e.videojuego }}</h3>
+          <button class="btn-delete" (click)="confirmarEliminar(e.id!, $event)" type="button">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+          <button class="btn-edit" (click)="editar(e.id!, $event)" type="button">
+            <ion-icon name="create-outline"></ion-icon>
+          </button>
+        </div>
+
+        <p class="card-alias">{{ e.alias }} · {{ e.rol }}</p>
+
+        <div class="card-meta">
+          <span *ngIf="e.lugar" class="meta-item">
+            <ion-icon name="location-outline"></ion-icon>
+            {{ e.lugar }}
+          </span>
+          <span *ngIf="!e.lugar && e.latitud" class="meta-item">
+            <ion-icon name="location-outline"></ion-icon>
+            {{ e.latitud | number:'1.3-3' }}, {{ e.longitud | number:'1.3-3' }}
+          </span>
+          <span class="meta-item">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ formatFecha(e.fecha_hora) }}
+          </span>
+        </div>
+
+        <p *ngIf="e.comentario" class="card-comment">"{{ e.comentario }}"</p>
+
+        <div class="card-tags">
+          <span class="tag platform">{{ e.plataforma }}</span>
+          <span class="tag age">{{ e.edad }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- FABs: Dashboard (izquierda) y Nuevo (derecha) -->
+  <ion-fab vertical="bottom" horizontal="start" slot="fixed">
+    <ion-fab-button (click)="irDashboard()" class="fab-dashboard" title="Ver dashboard">
+      <ion-icon name="bar-chart-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="nueva()" class="fab-new">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+</ion-content>

@@ -1,0 +1,85 @@
+<ion-content class="welcome-content">
+
+  <!-- Fondo animado -->
+  <div class="tech-bg">
+    <div class="grid-overlay"></div>
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+    <div class="glow-orb glow-3"></div>
+  </div>
+
+  <div class="welcome-container">
+
+    <!-- Logo / Header -->
+    <div class="welcome-header">
+      <div class="logo-wrapper">
+        <ion-icon name="game-controller-outline" class="logo-icon"></ion-icon>
+      </div>
+      <h1 class="app-title">GAME<span class="accent">ZONE</span></h1>
+      <div class="title-underline"></div>
+    </div>
+
+    <!-- Mensaje de bienvenida -->
+    <div class="welcome-message-card">
+      <div class="card-top-bar"></div>
+      <div class="message-body">
+        <ion-icon name="chatbubble-ellipses-outline" class="msg-icon"></ion-icon>
+        <p class="welcome-msg">
+          Estamos probando una app de videojuegos desarrollada en Ionic.
+          ¿Te gustaría crear una cuenta y probarla?
+        </p>
+      </div>
+    </div>
+
+    <!-- Botones principales -->
+    <div class="action-buttons">
+      <button class="btn-login" (click)="irLogin()" type="button">
+        <ion-icon name="log-in-outline"></ion-icon>
+        <span>INICIAR SESIÓN</span>
+      </button>
+
+      <button class="btn-register" (click)="irRegistro()" type="button">
+        <ion-icon name="person-add-outline"></ion-icon>
+        <span>CREAR CUENTA</span>
+      </button>
+    </div>
+
+    <!-- Divider -->
+    <div class="divider-section">
+      <span></span>
+      <p>¿Quieres saber más?</p>
+      <span></span>
+    </div>
+
+    <!-- Botón QR -->
+    <button class="btn-qr" (click)="verQR()" type="button">
+      <ion-icon name="qr-code-outline"></ion-icon>
+      <span>Escanear código QR</span>
+    </button>
+
+    <!-- Footer -->
+    <p class="welcome-footer">GameZone &copy; 2025 — Encuesta de Videojuegos</p>
+
+  </div>
+
+  <!-- Modal QR -->
+  <div class="qr-overlay" *ngIf="mostrarQR" (click)="cerrarQR()">
+    <div class="qr-modal" (click)="$event.stopPropagation()">
+      <div class="qr-modal-header">
+        <h3>Código QR</h3>
+        <button class="qr-close" (click)="cerrarQR()" type="button">
+          <ion-icon name="close-outline"></ion-icon>
+        </button>
+      </div>
+      <div class="qr-img-wrap">
+        <img src="assets/qr.png" alt="Código QR" class="qr-img"
+             (error)="qrError = true" *ngIf="!qrError" />
+        <div *ngIf="qrError" class="qr-placeholder">
+          <ion-icon name="qr-code-outline"></ion-icon>
+          <p>Coloca tu imagen en<br><code>src/assets/qr.png</code></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</ion-content>

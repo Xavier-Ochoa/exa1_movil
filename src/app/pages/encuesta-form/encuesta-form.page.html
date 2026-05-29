@@ -1,0 +1,251 @@
+<ion-header>
+  <ion-toolbar class="form-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/encuestas" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title class="form-title">
+      <ion-icon name="game-controller-outline"></ion-icon>
+      Nueva Encuesta
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="form-content">
+  <div class="form-container">
+
+    <!-- ── SECCIÓN: DATOS PERSONALES ── -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Datos del participante</h2>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Nombre o alias *</label>
+        <ion-input class="styled-input" [(ngModel)]="encuesta.alias"
+          placeholder="¿Cómo te llaman?" clearInput></ion-input>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Rango de edad *</label>
+        <ion-select class="styled-select" [(ngModel)]="encuesta.edad"
+          placeholder="Selecciona tu rango" interface="action-sheet">
+          <ion-select-option *ngFor="let e of edades" [value]="e">{{ e }}</ion-select-option>
+        </ion-select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Rol *</label>
+        <div class="chip-group">
+          <button
+            *ngFor="let r of roles"
+            class="chip-btn"
+            [class.active]="encuesta.rol === r"
+            (click)="encuesta.rol = r"
+            type="button">
+            {{ r }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN: VIDEOJUEGO ── -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Tu videojuego</h2>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Videojuego favorito *</label>
+        <div class="search-row">
+          <ion-input class="styled-input" [(ngModel)]="encuesta.videojuego"
+            placeholder="Ej: Minecraft, FIFA 24..." clearInput></ion-input>
+          <button class="btn-search" (click)="buscarJuego()" [disabled]="buscandoJuego" type="button">
+            <ion-spinner *ngIf="buscandoJuego" name="crescent" style="width:18px;height:18px;"></ion-spinner>
+            <ion-icon *ngIf="!buscandoJuego" name="search-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card resultado RAWG: éxito -->
+      <div *ngIf="juegoInfo" class="rawg-card">
+        <img *ngIf="juegoInfo.background_image" [src]="juegoInfo.background_image" class="rawg-img" [alt]="juegoInfo.name" />
+        <div class="rawg-info">
+          <p class="rawg-name">{{ juegoInfo.name }}</p>
+          <div class="rawg-meta">
+            <span class="rawg-badge rating">⭐ {{ juegoInfo.rating | number:'1.1-1' }}</span>
+            <span class="rawg-badge genre" *ngIf="juegoInfo.genres?.length">
+              {{ juegoInfo.genres[0].name }}
+            </span>
+          </div>
+          <p class="rawg-platforms" *ngIf="juegoInfo.platforms?.length">
+            🎮 {{ getPlatformasRawg(juegoInfo) }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Card error RAWG: diagnóstico detallado -->
+      <div *ngIf="rawgError" class="rawg-error-card">
+        <div class="rawg-error-header">
+          <div class="rawg-error-icon-wrap">
+            <ion-icon [name]="getIconoError()"></ion-icon>
+          </div>
+          <div class="rawg-error-titles">
+            <p class="rawg-error-title">No se pudo consultar la API</p>
+            <span class="rawg-error-code">{{ rawgError.codigo }}</span>
+          </div>
+          <button class="rawg-error-close" (click)="cerrarErrorRawg()" type="button">✕</button>
+        </div>
+        <p class="rawg-error-msg">{{ rawgError.mensaje }}</p>
+        <div class="rawg-error-detail">
+          <p class="rawg-error-detail-label">Detalle técnico (para depuración):</p>
+          <code class="rawg-error-code-block">{{ rawgError.detalle }}<span *ngIf="rawgError.httpStatus !== undefined"> — HTTP {{ rawgError.httpStatus }}</span></code>
+        </div>
+        <div class="rawg-error-tips">
+          <p class="rawg-error-tips-title">Posibles soluciones:</p>
+          <ul>
+            <li *ngIf="rawgError.codigo === 'SIN_CONEXION'">Verifica que el dispositivo tenga conexión a internet activa.</li>
+            <li *ngIf="rawgError.codigo === 'CORS'">En APK: asegúrate que AndroidManifest.xml tenga <code>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code></li>
+            <li *ngIf="rawgError.codigo === 'CORS'">En APK debug: usa <code>android:usesCleartextTraffic="true"</code> si la URL no es HTTPS.</li>
+            <li *ngIf="rawgError.codigo === 'API_KEY_INVALIDA'">Regístrate en <strong>rawg.io/apidocs</strong> y reemplaza la API key en <code>rawg.service.ts</code>.</li>
+            <li *ngIf="rawgError.codigo === 'TIMEOUT'">La red está lenta. Intenta de nuevo o verifica tu conexión.</li>
+            <li *ngIf="rawgError.codigo === 'SERVIDOR_CAIDO'">El servidor de RAWG está fallando. Espera unos minutos.</li>
+            <li *ngIf="rawgError.codigo === 'RESPUESTA_VACIA'">Prueba con el nombre en inglés o con menos palabras. Ej: "FIFA" en vez de "FIFA 24 Ultimate".</li>
+            <li>Revisa la consola del navegador / logcat de Android para más detalles.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">
+          Plataforma principal
+          <button *ngIf="id && !editarPlataforma" class="btn-editar-campo" (click)="editarPlataforma=true" type="button">
+            <ion-icon name="create-outline"></ion-icon> Editar
+          </button>
+        </label>
+        <div *ngIf="!editarPlataforma" class="lugar-auto">
+          <ion-icon name="phone-portrait-outline"></ion-icon>
+          <span *ngIf="encuesta.plataforma">{{ encuesta.plataforma }}</span>
+          <span *ngIf="!encuesta.plataforma" class="lugar-hint">Se completará automáticamente al buscar el juego</span>
+        </div>
+        <div *ngIf="editarPlataforma" class="chip-group">
+          <button *ngFor="let p of plataformas" class="chip-btn"
+            [class.active]="encuesta.plataforma === p"
+            (click)="encuesta.plataforma = p" type="button">{{ p }}</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">
+          Género
+          <button *ngIf="id && !editarGenero" class="btn-editar-campo" (click)="editarGenero=true" type="button">
+            <ion-icon name="create-outline"></ion-icon> Editar
+          </button>
+        </label>
+        <div *ngIf="!editarGenero" class="lugar-auto">
+          <ion-icon name="game-controller-outline"></ion-icon>
+          <span *ngIf="encuesta.genero">{{ encuesta.genero }}</span>
+          <span *ngIf="!encuesta.genero" class="lugar-hint">Se completará automáticamente al buscar el juego</span>
+        </div>
+        <div *ngIf="editarGenero" class="chip-group">
+          <button *ngFor="let g of generos" class="chip-btn small"
+            [class.active]="encuesta.genero === g"
+            (click)="encuesta.genero = g" type="button">{{ g }}</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Comentario breve</label>
+        <ion-textarea class="styled-textarea" [(ngModel)]="encuesta.comentario"
+          placeholder="¿Qué te gusta de ese juego?" rows="3" autoGrow></ion-textarea>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN: UBICACIÓN ── -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-num">03</span>
+        <h2 class="section-title">Ubicación GPS</h2>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">
+          Lugar del campus
+          <button *ngIf="id && !editarLugar" class="btn-editar-campo" (click)="editarLugar=true" type="button">
+            <ion-icon name="create-outline"></ion-icon> Editar
+          </button>
+        </label>
+        <div *ngIf="!editarLugar" class="lugar-auto">
+          <ion-icon name="location-outline"></ion-icon>
+          <span *ngIf="encuesta.lugar">{{ encuesta.lugar }}</span>
+          <span *ngIf="!encuesta.lugar" class="lugar-hint">Se completará automáticamente al capturar GPS</span>
+        </div>
+        <ion-input *ngIf="editarLugar" class="styled-input"
+          [(ngModel)]="encuesta.lugar"
+          placeholder="Ej: Biblioteca EPN, Patio central...">
+        </ion-input>
+      </div>
+
+      <button class="btn-gps" (click)="obtenerUbicacion()" [disabled]="obtenindoGPS" type="button">
+        <ion-spinner *ngIf="obtenindoGPS" name="crescent"></ion-spinner>
+        <ion-icon *ngIf="!obtenindoGPS && !gpsObtenido" name="location-outline"></ion-icon>
+        <ion-icon *ngIf="!obtenindoGPS && gpsObtenido" name="checkmark-circle-outline"></ion-icon>
+        <span>{{ obtenindoGPS ? 'Obteniendo...' : (gpsObtenido ? 'GPS capturado ✓' : 'Capturar mi ubicación') }}</span>
+      </button>
+
+      <div *ngIf="gpsObtenido" class="gps-result">
+        <span>📍 Lat: {{ latitud | number:'1.5-5' }}</span>
+        <span>Lng: {{ longitud | number:'1.5-5' }}</span>
+      </div>
+    </div>
+
+    <!-- ── SECCIÓN: FOTO ── -->
+    <div class="section-card">
+      <div class="section-header">
+        <span class="section-num">04</span>
+        <h2 class="section-title">Foto de evidencia</h2>
+      </div>
+
+      <div class="foto-zone">
+        <div class="foto-preview" *ngIf="imagenPreview; else sinFoto">
+          <img [src]="imagenPreview" alt="Foto de evidencia" />
+          <div *ngIf="subiendoImagen" class="foto-overlay">
+            <ion-spinner name="crescent"></ion-spinner>
+            <span>Subiendo...</span>
+          </div>
+        </div>
+        <ng-template #sinFoto>
+          <div class="foto-placeholder">
+            <ion-icon name="camera-outline"></ion-icon>
+            <p>Sin foto aún</p>
+          </div>
+        </ng-template>
+      </div>
+
+      <div class="foto-btns">
+        <label class="btn-foto camara">
+          <ion-icon name="camera-outline"></ion-icon>
+          Cámara
+          <input type="file" accept="image/*" capture="environment" style="display:none"
+            (change)="seleccionarImagen($event)" [disabled]="subiendoImagen" />
+        </label>
+        <label class="btn-foto galeria">
+          <ion-icon name="image-outline"></ion-icon>
+          Galería
+          <input type="file" accept="image/*" style="display:none"
+            (change)="seleccionarImagen($event)" [disabled]="subiendoImagen" />
+        </label>
+      </div>
+      <p class="foto-hint">Puede ser el lugar, la pantalla del juego o cualquier evidencia.</p>
+    </div>
+
+    <!-- ── BOTÓN GUARDAR ── -->
+    <button class="btn-guardar" (click)="guardar()" [disabled]="cargando" type="button">
+      <ion-spinner *ngIf="cargando" name="crescent"></ion-spinner>
+      <ion-icon *ngIf="!cargando" name="checkmark-circle-outline"></ion-icon>
+      <span>{{ cargando ? 'Guardando...' : 'Registrar Encuesta' }}</span>
+    </button>
+
+  </div>
+</ion-content>

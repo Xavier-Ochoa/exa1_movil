@@ -1,0 +1,191 @@
+<ion-header>
+  <ion-toolbar class="detalle-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/encuestas" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="detalle-content">
+
+  <!-- Cargando encuesta -->
+  <div *ngIf="cargandoEncuesta" class="loading-state">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Cargando encuesta...</p>
+  </div>
+
+  <div *ngIf="!cargandoEncuesta && encuesta" class="detalle-container">
+
+    <!-- Hero: imagen RAWG o placeholder -->
+    <div class="hero-section">
+      <img *ngIf="juegoInfo?.background_image" [src]="juegoInfo!.background_image"
+        [alt]="juegoInfo!.name" class="hero-img" />
+      <div *ngIf="!juegoInfo?.background_image" class="hero-placeholder">
+        <ion-icon name="game-controller-outline"></ion-icon>
+      </div>
+      <div class="hero-overlay">
+        <h1 class="hero-game">{{ encuesta.videojuego }}</h1>
+        <div *ngIf="juegoInfo" class="hero-rating">
+          <span>⭐ {{ juegoInfo.rating | number:'1.1-1' }}</span>
+          <span *ngIf="juegoInfo.genres?.length">· {{ juegoInfo.genres[0].name }}</span>
+        </div>
+        <!-- Badge cargando RAWG en hero -->
+        <div *ngIf="cargandoRawg" class="hero-rawg-loading">
+          <ion-spinner name="dots" style="width:16px;height:16px;--color:#94a3b8;"></ion-spinner>
+          <span>Buscando en RAWG...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Foto de la encuesta -->
+    <div *ngIf="encuesta.imagen_url" class="section-card">
+      <h3 class="card-section-title">📸 Foto de evidencia</h3>
+      <img [src]="encuesta.imagen_url" alt="Foto de la encuesta" class="evidencia-img" />
+    </div>
+
+    <!-- Info del participante -->
+    <div class="section-card">
+      <h3 class="card-section-title">👤 Participante</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Alias</span>
+          <span class="info-value">{{ encuesta.alias }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Edad</span>
+          <span class="info-value">{{ encuesta.edad }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Rol</span>
+          <span class="info-value">
+            <span class="tag-role">{{ encuesta.rol }}</span>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info RAWG: cargando -->
+    <div *ngIf="cargandoRawg" class="section-card rawg-loading-card">
+      <div class="rawg-loading-row">
+        <ion-spinner name="crescent" class="rawg-spinner"></ion-spinner>
+        <p>Consultando API de RAWG...</p>
+      </div>
+    </div>
+
+    <!-- Info RAWG: éxito -->
+    <div *ngIf="!cargandoRawg && juegoInfo" class="section-card rawg-section">
+      <h3 class="card-section-title">🎮 Info del juego (RAWG)</h3>
+      <div class="rawg-detail-grid">
+        <div class="info-item">
+          <span class="info-label">Nombre oficial</span>
+          <span class="info-value">{{ juegoInfo.name }}</span>
+        </div>
+        <div class="info-item" *ngIf="juegoInfo.genres?.length">
+          <span class="info-label">Géneros</span>
+          <span class="info-value">{{ getGenres(juegoInfo) }}</span>
+        </div>
+        <div class="info-item" *ngIf="juegoInfo.platforms?.length">
+          <span class="info-label">Plataformas</span>
+          <span class="info-value platforms-list">
+            <span *ngFor="let p of juegoInfo.platforms.slice(0,5)" class="platform-tag">
+              {{ p.platform.name }}
+            </span>
+          </span>
+        </div>
+        <div class="info-item" *ngIf="juegoInfo.rating">
+          <span class="info-label">Rating</span>
+          <div class="rating-bar-wrap">
+            <div class="rating-bar">
+              <div class="rating-fill" [style.width.%]="getRatingPct(juegoInfo!)"></div>
+            </div>
+            <span class="rating-text">{{ juegoInfo.rating | number:'1.1-1' }} / 5</span>
+          </div>
+        </div>
+        <div class="info-item" *ngIf="getDescripcion()">
+          <span class="info-label">Descripción</span>
+          <span class="info-value desc">{{ getDescripcion() }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info RAWG: error con diagnóstico -->
+    <div *ngIf="!cargandoRawg && rawgError" class="section-card rawg-error-section">
+      <div class="rawg-err-header">
+        <div class="rawg-err-icon">
+          <ion-icon [name]="getIconoError()"></ion-icon>
+        </div>
+        <div>
+          <h3 class="rawg-err-title">Info de RAWG no disponible</h3>
+          <span class="rawg-err-badge">{{ rawgError.codigo }}</span>
+        </div>
+        <button class="btn-reintentar" (click)="reintentar()" type="button">
+          <ion-icon name="refresh-outline"></ion-icon>
+          Reintentar
+        </button>
+      </div>
+
+      <p class="rawg-err-msg">{{ rawgError.mensaje }}</p>
+
+      <div class="rawg-err-detail-box">
+        <p class="rawg-err-detail-label">Detalle técnico:</p>
+        <code class="rawg-err-code">{{ rawgError.detalle }}<span *ngIf="rawgError.httpStatus !== undefined"> — HTTP {{ rawgError.httpStatus }}</span></code>
+      </div>
+
+      <div class="rawg-err-tips">
+        <p class="rawg-err-tips-label">Posibles soluciones:</p>
+        <ul>
+          <li *ngIf="rawgError.codigo === 'SIN_CONEXION'">Verifica la conexión a internet del dispositivo.</li>
+          <li *ngIf="rawgError.codigo === 'CORS'">En APK: verifica que AndroidManifest.xml incluya <code>INTERNET</code> permission.</li>
+          <li *ngIf="rawgError.codigo === 'CORS'">En APK debug sobre HTTP: agrega <code>android:usesCleartextTraffic="true"</code>.</li>
+          <li *ngIf="rawgError.codigo === 'API_KEY_INVALIDA'">Ve a <strong>rawg.io/apidocs</strong>, regístrate y obtén una key propia. Reemplázala en <code>rawg.service.ts</code>.</li>
+          <li *ngIf="rawgError.codigo === 'API_KEY_INVALIDA'">La key de demo tiene cuota baja (puede llegar a 429 Rate Limit).</li>
+          <li *ngIf="rawgError.codigo === 'TIMEOUT'">La red está lenta. Intenta con mejor señal.</li>
+          <li *ngIf="rawgError.codigo === 'SERVIDOR_CAIDO'">El servidor de RAWG está en mantenimiento. Intenta más tarde.</li>
+          <li *ngIf="rawgError.codigo === 'RESPUESTA_VACIA'">Prueba el nombre en inglés o más corto. Ej: "FIFA" en vez de "FIFA 2024 Ultimate Edition".</li>
+          <li>Revisa logcat (Android) o la consola del navegador para el error completo.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Preferencias del encuestado -->
+    <div class="section-card">
+      <h3 class="card-section-title">🕹️ Preferencias</h3>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Plataforma</span>
+          <span class="info-value"><span class="tag-platform">{{ encuesta.plataforma }}</span></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Género favorito</span>
+          <span class="info-value"><span class="tag-genre">{{ encuesta.genero }}</span></span>
+        </div>
+      </div>
+      <div *ngIf="encuesta.comentario" class="comentario-box">
+        <p>"{{ encuesta.comentario }}"</p>
+      </div>
+    </div>
+
+    <!-- Ubicación -->
+    <div class="section-card">
+      <h3 class="card-section-title">📍 Ubicación</h3>
+      <div class="info-grid">
+        <div *ngIf="encuesta.lugar" class="info-item">
+          <span class="info-label">Lugar</span>
+          <span class="info-value">{{ encuesta.lugar }}</span>
+        </div>
+        <div *ngIf="encuesta.latitud" class="info-item">
+          <span class="info-label">Coordenadas GPS</span>
+          <span class="info-value coords">
+            {{ encuesta.latitud | number:'1.5-5' }}, {{ encuesta.longitud | number:'1.5-5' }}
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Fecha y hora del registro</span>
+          <span class="info-value">{{ formatFecha(encuesta.fecha_hora) }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</ion-content>

@@ -1,0 +1,110 @@
+<ion-content class="login-content">
+
+  <!-- Fondo con partículas gaming -->
+  <div class="tech-bg">
+    <div class="grid-overlay"></div>
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+  </div>
+
+  <div class="login-container">
+
+    <!-- Botón volver -->
+    <button class="btn-back" (click)="irBienvenida()" type="button">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+      <span>Volver</span>
+    </button>
+
+    <!-- Logo / Header -->
+    <div class="login-header">
+      <div class="logo-wrapper">
+        <ion-icon name="game-controller-outline" class="logo-icon"></ion-icon>
+      </div>
+      <h1 class="app-title">GAME<span class="accent">ZONE</span></h1>
+      <p class="app-subtitle">{{ modoRegistro ? 'Crea tu cuenta' : 'Encuesta de Videojuegos' }}</p>
+    </div>
+
+    <!-- Card del formulario -->
+    <div class="login-card">
+      <div class="card-top-bar"></div>
+      <div class="card-body">
+
+        <!-- Campo Email -->
+        <div class="input-group">
+          <label class="input-label">
+            <ion-icon name="mail-outline"></ion-icon>
+            Correo electrónico
+          </label>
+          <div class="input-wrapper">
+            <ion-input
+              type="email"
+              [(ngModel)]="email"
+              placeholder="usuario@ejemplo.com"
+              class="tech-input"
+              [disabled]="cargando">
+            </ion-input>
+          </div>
+        </div>
+
+        <!-- Campo Contraseña -->
+        <div class="input-group">
+          <label class="input-label">
+            <ion-icon name="lock-closed-outline"></ion-icon>
+            Contraseña
+          </label>
+          <div class="input-wrapper password-wrapper">
+            <!-- Input nativo: reacciona correctamente al cambio de [type] -->
+            <input
+              #passwordInput
+              [type]="mostrarPassword ? 'text' : 'password'"
+              [(ngModel)]="password"
+              placeholder="••••••••"
+              class="tech-input native-password-input"
+              [disabled]="cargando" />
+            <button class="toggle-pass" (click)="togglePassword()" type="button">
+              <ion-icon [name]="mostrarPassword ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje de error/éxito -->
+        <div *ngIf="mensaje" class="mensaje-box" [class.error]="tipoMensaje === 'danger'" [class.success]="tipoMensaje === 'success'">
+          <span>{{ mensaje }}</span>
+        </div>
+
+        <!-- Botón principal -->
+        <button
+          class="btn-primary"
+          (click)="modoRegistro ? register() : login()"
+          [disabled]="cargando"
+          type="button">
+          <ion-spinner name="crescent" *ngIf="cargando" class="btn-spinner"></ion-spinner>
+          <span *ngIf="!cargando">{{ modoRegistro ? 'REGISTRARSE' : 'INICIAR SESIÓN' }}</span>
+          <span *ngIf="cargando">{{ modoRegistro ? 'CREANDO...' : 'AUTENTICANDO...' }}</span>
+        </button>
+
+        <!-- Divider -->
+        <div class="divider">
+          <span></span>
+          <p>o</p>
+          <span></span>
+        </div>
+
+        <!-- Botón secundario -->
+        <button
+          class="btn-secondary"
+          (click)="toggleModo()"
+          [disabled]="cargando"
+          type="button">
+          {{ modoRegistro ? 'Ya tengo una cuenta' : 'Crear cuenta nueva' }}
+        </button>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="login-footer">GameZone &copy; 2025 — Encuesta de Videojuegos</p>
+
+  </div>
+
+</ion-content>
